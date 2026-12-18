@@ -255,21 +255,22 @@ function drawCloud(x,y,s=1){X.save();X.translate(x,y);X.scale(s,s);E(0,0,40,20,'
 
 /* ================= CARDS (originales) ================= */
 const CARDS=[
- {n:'Suor Ancestral',ty:'Encanteri',c:'#5dade2',i:'drop',tx:'A l\'inici de cada torn, perds 1 litre. No es pot contrarestar.'},
- {n:'Carret Errant',ty:'Artefacte',c:'#58d68d',i:'cart',tx:'Apareix on menys t\'ho esperes. Ningú sap qui l\'ha deixat ahí.'},
- {n:'Tallafocs del Súper',ty:'Artefacte',c:'#aab7b8',i:'shield',tx:'Ho bloqueja tot. Menys els correus de phishing de ta tia.'},
- {n:'Xiquet Prodigi de 7 Anys',ty:'Criatura 9/9',c:'#ec7063',i:'kid',tx:'Fa un 360 abans de saber dividir.'},
- {n:'Dia de Cama',ty:'Conjur',c:'#af7ac5',i:'leg',tx:'S\'ajorna fins al torn següent. Indefinidament.'},
- {n:'Taula del Menjador',ty:'Artefacte',c:'#f5b041',i:'board',tx:'+2 d\'equilibri. −3 de dignitat quan hi ha visites.'},
- {n:'Mancuerna de Gener',ty:'Artefacte',c:'#aab7b8',i:'dumb',tx:'Comprada en gener. Usada en gener.'},
- {n:'Botella Sagrada',ty:'Artefacte',c:'#5dade2',i:'bottle',tx:'Restaura hidratació. L\'efecte dura quatre segons.'},
- {n:'Placa Traïdora',ty:'Terra',c:'#d6eaf8',i:'ice',tx:'Gires a l\'esquerra. La teua taula, a la dreta.'},
- {n:'Contrasenya: Magic1234',ty:'Instantani',c:'#ec7063',i:'lock',tx:'L\'expert en ciberseguretat ho sap. I així i tot.'},
- {n:'Sobre de 15 Euros',ty:'Conjur',c:'#f5b041',i:'pack',tx:'Conté catorze comunes i una decepció.'},
- {n:'Forfet de Temporada',ty:'Encanteri',c:'#58d68d',i:'ticket',tx:'Amortitzat el primer dia. De l\'any que ve.'},
- {n:'Allau de Suor',ty:'Conjur',c:'#5dade2',i:'wave',tx:'Destrueix totes les criatures. Tu inclòs.'},
- {n:'Cholvi, el Xopet',ty:'Criatura llegendària 3/1',c:'#f7dc6f',i:'cholvi',tx:'Quan entra en joc, tots els jugadors demanen una tovalla.',leg:true}
+ {n:'La Quechua',ty:'Artefacte llegendari — Equipament'},
+ {n:'DDJ-400: Sangria Edition',ty:'Artefacte llegendari — Equipament musical'},
+ {n:'CHOLVI.EXE',ty:'Criatura llegendària — Humà multidisciplinari'},
+ {n:'Hacendado Firewall',ty:'Artefacte èpic — Ciberseguretat'},
+ {n:'El xiquet prodigi',ty:'Criatura èpica — Snowboarder'},
+ {n:'La taula del saló',ty:'Artefacte èpic — Equipament esportiu'},
+ {n:'El cremaet d\'emergència',ty:'Poció rara — Gastronomia valenciana'},
+ {n:'Forjat al gimnàs',ty:'Encantament rar — Preparació física'},
+ {n:'Incident de seguretat',ty:'Instantani rar — Ciberseguretat'},
+ {n:'Només un sobre més',ty:'Encantament rar — Decisions financeres qüestionables'},
+ {n:'La motxilla de guàrdia',ty:'Artefacte comú — Equipament de guàrdia'},
+ {n:'El carret d\'Hacendado',ty:'Artefacte comú — Vehicle'},
+ {n:'La botella salvadora',ty:'Artefacte comú — Consumible'},
+ {n:'El 360 de dubtosa execució',ty:'Maniobra comuna — Snowboard'}
 ];
+CARDS.forEach((c,i)=>{c.img=new Image();c.img.src='cards/'+String(i+1).padStart(2,'0')+'.webp';});
 let album=store.get('cholvi_album',[]);const albumCount=()=>album.length;
 function cardIcon(k,x,y,s){X.save();X.translate(x,y);X.scale(s,s);
   switch(k){case'drop':drop(0,0,2.2);break;case'cart':drawCart(0,22,0);break;case'kid':drawKid(0,24);break;case'board':boardShape(0,0,-.4);break;case'dumb':drawDumbbell(0,6,1.1);break;case'bottle':drawBottle(0,22);break;case'ice':X.scale(.7,.7);drawIce(0,6);break;
@@ -281,7 +282,11 @@ function cardIcon(k,x,y,s){X.save();X.translate(x,y);X.scale(s,s);
   case'wave':X.beginPath();X.moveTo(-22,14);X.quadraticCurveTo(-10,-26,20,-10);X.quadraticCurveTo(4,-8,6,14);X.closePath();fs('#5dade2',3);drop(-12,-12,.8);drop(14,-18,.7);break;
   case'cholvi':X.translate(0,40);drawCholvi(0,0,{s:.75,noShadow:1,sweat:.6});break;}
   X.restore();}
-function drawCard(x,y,w,card,on=true){const h=w*1.4,k=w/100;X.save();X.translate(x,y);
+function drawCard(x,y,w,card,on=true){const h=w*1.5;
+  if(on&&card&&card.img&&card.img.complete&&card.img.naturalWidth){X.save();X.beginPath();X.roundRect(x,y,w,h,w*.055);X.clip();X.drawImage(card.img,x,y,w,h);X.restore();X.beginPath();X.roundRect(x,y,w,h,w*.055);X.lineWidth=Math.max(1.5,w*.015);X.strokeStyle=OL;X.stroke();return;}
+  if(!on){cardBack(x,y,w,h);return;}
+  RR(x,y,w,h,w*.055,'#2a1846',2);sT('···',x+w/2,y+h/2,w*.2,'#d9b45a');}
+function drawCardOld(x,y,w,card,on=true){const h=w*1.4,k=w/100;X.save();X.translate(x,y);
   if(!on){RR(0,0,w,h,6*k,'#cfd8dc',3);RR(6*k,6*k,w-12*k,h-12*k,4*k,'#b0bec5',0);T('?',w/2,h/2,40*k,'#eceff1','center',3);X.restore();return;}
   RR(0,0,w,h,6*k,card.leg?'#d4ac0d':'#2c2c2c',3);RR(5*k,5*k,w-10*k,h-10*k,4*k,card.c,2);
   RR(9*k,9*k,w-18*k,14*k,3*k,'#fdfefe',2);T(card.n,w/2,16*k,Math.min(8.5*k,(w-22*k)/card.n.length*1.9),OL);
@@ -418,7 +423,7 @@ function sLobby(dt){
   if(n){X.font=`bold 13px ${FONT}`;const tw=X.measureText(INTERACT[n.k]).width+24;RR(LB.x-tw/2,LB.y-120,tw,26,12,'#ffd34d',3);T(INTERACT[n.k],LB.x,LB.y-107,13,OL);}
   // HUD lobby
   if(sceneT<4){X.save();X.globalAlpha=Math.min(1,sceneT*4,(4-sceneT)*2);X.translate(0,sceneT<.25?(sceneT-.25)*80:0);RR(14,12,250,34,12,'rgba(255,255,255,.9)',3);T('CIMA · ZONA D\'ENTRENAMENT',139,29,12,OL);X.restore();}
-  RR(W-164,12,150,34,12,'rgba(255,255,255,.9)',3);drawCard(W-156,16,19,CARDS[13],true);T('Àlbum '+albumCount()+'/14',W-78,29,13,OL);
+  RR(W-164,12,150,34,12,'rgba(255,255,255,.9)',3);drawCard(W-155,15,19,CARDS[2],true);T('Àlbum '+albumCount()+'/14',W-78,29,13,OL);
   if(LB.auto>0){X.fillStyle='#fff';X.globalAlpha=clamp(LB.auto*1.2,0,1);X.beginPath();X.arc(LB.x,LB.y-30,LB.auto*1100,0,TAU);X.fill();X.globalAlpha=1;}
   if(LB.mode==='balance')drawBalHUD();
   if(albumOpen)drawAlbum();
@@ -480,7 +485,7 @@ function sT(str,x,y,size,col,align='center',w='bold'){X.font=`${w} ${size}px ${S
 function goldFrame(x,y,w,h,r,lw=3){X.save();X.beginPath();X.roundRect(x,y,w,h,r);const g=X.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,GOLD2);g.addColorStop(.5,'#9c7a2e');g.addColorStop(1,GOLD2);X.lineWidth=lw;X.strokeStyle=g;X.stroke();X.restore();}
 function ornament(x,y,s){X.save();X.translate(x,y);X.scale(s,1);X.fillStyle=GOLD;X.beginPath();X.moveTo(0,-7);X.lineTo(7,0);X.lineTo(0,7);X.lineTo(-7,0);X.closePath();X.fill();
   X.strokeStyle=GOLD;X.lineWidth=1.5;X.beginPath();X.moveTo(10,0);X.bezierCurveTo(30,-12,50,8,70,0);X.stroke();X.beginPath();X.arc(74,0,3,0,TAU);X.fill();X.restore();}
-function cardBack(x,y,w){const h=w*1.4;X.save();X.beginPath();X.roundRect(x,y,w,h,w*.07);const g=X.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#3b1f5e');g.addColorStop(1,'#1a0d2e');X.fillStyle=g;X.fill();X.restore();
+function cardBack(x,y,w,hh){const h=hh||w*1.4;X.save();X.beginPath();X.roundRect(x,y,w,h,w*.07);const g=X.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#3b1f5e');g.addColorStop(1,'#1a0d2e');X.fillStyle=g;X.fill();X.restore();
   goldFrame(x+w*.06,y+w*.06,w*.88,h-w*.12,w*.05,1.5);const cx=x+w/2,cy=y+h/2,r=w*.26;
   X.save();X.translate(cx,cy);X.rotate(t*.3);X.strokeStyle='rgba(217,180,90,.75)';X.lineWidth=1.5;X.beginPath();X.arc(0,0,r,0,TAU);X.stroke();
   X.beginPath();for(let i=0;i<7;i++){const a=-Math.PI/2+i*TAU*3/7;X[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}X.closePath();X.stroke();X.restore();
@@ -498,18 +503,18 @@ function drawAlbum(){X.fillStyle='rgba(8,4,18,.82)';X.fillRect(0,0,W,H);
   ornament(52,40,1);ornament(870,40,-1);ornament(52,500,1);ornament(908,500,-1);
   sT('ÀLBUM DE CARTES',262,52,24,GOLD2);sT(albumCount()+' / 14 descobertes',262,76,13,'#b9a6d6','center','italic');
   X.strokeStyle='rgba(217,180,90,.5)';X.lineWidth=1;X.beginPath();X.moveTo(120,90);X.lineTo(404,90);X.stroke();
-  for(let i=0;i<14;i++){const cx=56+(i%5)*92,cy=104+Math.floor(i/5)*130;const on=album.includes(i),sel=i===albumSel;
-    if(mouse.click&&mouse.x>cx&&mouse.x<cx+80&&mouse.y>cy&&mouse.y<cy+112)albumSel=i;
-    X.save();X.beginPath();X.roundRect(cx-6,cy-6,92,124,9);X.fillStyle='rgba(0,0,0,.35)';X.fill();X.restore();
+  for(let i=0;i<14;i++){const cx=56+(i%5)*92,cy=100+Math.floor(i/5)*134;const on=album.includes(i),sel=i===albumSel;
+    if(mouse.click&&mouse.x>cx&&mouse.x<cx+80&&mouse.y>cy&&mouse.y<cy+120)albumSel=i;
+    X.save();X.beginPath();X.roundRect(cx-6,cy-6,92,132,9);X.fillStyle='rgba(0,0,0,.35)';X.fill();X.restore();
     const lift=sel?-4+Math.sin(t*3)*1.5:0;
-    if(sel){X.save();X.shadowColor='rgba(190,150,255,.95)';X.shadowBlur=22;X.fillStyle='#8f6bd6';X.beginPath();X.roundRect(cx-2,cy-2+lift,84,116,7);X.fill();X.restore();}
-    if(on)drawCard(cx,cy+lift,80,CARDS[i],true);else cardBack(cx,cy+lift,80);
-    goldFrame(cx-6,cy-6,92,124,9,sel?2.5:1);}
+    if(sel){X.save();X.shadowColor='rgba(190,150,255,.95)';X.shadowBlur=22;X.fillStyle='#8f6bd6';X.beginPath();X.roundRect(cx-2,cy-2+lift,84,124,7);X.fill();X.restore();}
+    if(on)drawCard(cx,cy+lift,80,CARDS[i],true);else cardBack(cx,cy+lift,80,120);
+    goldFrame(cx-6,cy-6,92,132,9,sel?2.5:1);}
   const c=CARDS[albumSel],on=album.includes(albumSel),bob=Math.sin(t*1.6)*4;
   arcane(675,226,150);
-  X.save();X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=24;X.shadowOffsetY=10;X.fillStyle='#000';X.beginPath();X.roundRect(570,66+bob,210,294,12);X.fill();X.restore();
-  if(on)drawCard(570,66+bob,210,c,true);else cardBack(570,66+bob,210);
-  if(on){sT(c.n,675,392,17,GOLD2);sT(c.ty,675,412,12,'#b9a6d6','center','italic');}
+  X.save();X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=24;X.shadowOffsetY=10;X.fillStyle='#000';X.beginPath();X.roundRect(575,62+bob,200,300,12);X.fill();X.restore();
+  if(on)drawCard(575,62+bob,200,c,true);else cardBack(575,62+bob,200,300);
+  if(on){sT(c.n,675,394,17,GOLD2);sT(c.ty,675,414,12,'#b9a6d6','center','italic');}
   else{sT('???',675,396,20,GOLD2);}
   if(albumCount()===14)sT('Col·lecció completa. El grimori està ple.',675,440,12,GOLD2,'center','italic');
   const bx=888,by=30,bw=34,bh=34,hov=mouse.x>bx&&mouse.x<bx+bw&&mouse.y>by&&mouse.y<by+bh;buttons.push({label:'X',x:bx,y:by,w:bw,h:bh,fn:()=>albumOpen=false,primary:true});
@@ -619,7 +624,7 @@ function sRide(dt){const r=RD;
       X.save();X.translate((m1x+m2x)/2,(m1y+m2y)/2-78);X.rotate(Math.atan2(m2y-m1y,m2x-m1x));T('META',0,0,16,'#fff');X.restore();}});}
   for(const o of r.objs){if(o.done&&o.k!=='cart'&&o.k!=='rock'&&o.k!=='log'&&o.k!=='ice'&&o.k!=='ramp')continue;const [sx,sy]=proj(o.x,o.y-r.dist);if(sx<-100||sx>W+100||sy<-120||sy>H+100)continue;
     const f={cart:()=>drawCart(sx,sy,o.v),rock:()=>drawRock(sx,sy),log:()=>drawLog(sx,sy),ice:()=>drawIce(sx,sy),ramp:()=>drawRamp(sx,sy),bottle:()=>drawBottle(sx,sy,1,6+Math.sin(t*5+o.x)*4),
-      card:()=>{SH(sx,sy,14,5);X.save();X.translate(sx,sy-34-Math.sin(t*4)*5);X.scale(Math.cos(t*3)||.05,1);drawCard(-15,-21,30,CARDS[o.c],true);X.restore();
+      card:()=>{SH(sx,sy,14,5);X.save();X.translate(sx,sy-34-Math.sin(t*4)*5);X.scale(Math.cos(t*3)||.05,1);drawCard(-15,-23,30,CARDS[o.c],true);X.restore();
         for(let i=0;i<3;i++){const a2=t*3+i*2.1;T('✦',sx+Math.cos(a2)*26,sy-36+Math.sin(a2)*18,12,'#ffd34d','center',2);}}}[o.k];
     draws.push({y:o.k==='ice'?sy-200:sy,d:f});}
   for(const k of r.kids){const [sx,sy]=proj(k.x,k.y-r.dist);draws.push({y:sy,d:()=>drawKid(sx,sy,{c:k.c,z:k.z,spin:k.spin})});}
@@ -708,7 +713,7 @@ const PAGES=[
    A('Botella',40,60,(x,y)=>drawBottle(x,y)),A('Pedra',60,50,(x,y)=>drawRock(x,y)),A('Tronc',90,80,(x,y)=>drawLog(x,y)),A('Placa de gel',110,50,(x,y)=>drawIce(x,y)),A('Rampa',230,120,(x,y)=>drawRamp(x,y)),A('Taula',70,30,(x,y)=>boardShape(x,y-10,0))]],
  ['CIMA I CARTES',[A('Caseta',190,170,(x,y)=>drawCabin(x,y)),A('Oficina',270,190,(x,y)=>{X.save();X.translate(x,y);X.scale(.8,.8);drawOffice(0,0);X.restore();}),A('Taula equilibri',110,50,(x,y)=>drawBalance(x,y)),
    A('Gimnàs',190,100,(x,y)=>drawGym(x,y)),A('Mancuerna',60,30,(x,y)=>drawDumbbell(x,y)),A('Pi',70,100,(x,y)=>drawPine(x,y)),A('Senyal',80,80,(x,y)=>drawSign(x,y)),
-   A('Carta 1',70,100,(x,y)=>drawCard(x-35,y-98,70,CARDS[0])),A('Carta 10',70,100,(x,y)=>drawCard(x-35,y-98,70,CARDS[9])),A('Carta llegendària',70,100,(x,y)=>drawCard(x-35,y-98,70,CARDS[13])),A('Carta oculta',70,100,(x,y)=>drawCard(x-35,y-98,70,null,false))]],
+   A('Carta 1',70,110,(x,y)=>drawCard(x-35,y-105,70,CARDS[0])),A('Carta 10',70,110,(x,y)=>drawCard(x-35,y-105,70,CARDS[9])),A('Carta llegendària',70,110,(x,y)=>drawCard(x-35,y-105,70,CARDS[2])),A('Carta oculta',70,110,(x,y)=>drawCard(x-35,y-105,70,null,false))]],
  ['INTERFÍCIE',[A('Logo',380,100,(x,y)=>logo(x,y-48,.46*1)),A('Hidratació 100',260,40,(x,y)=>hydBar(x-125,y-28,250,100)),A('Hidratació 50',260,40,(x,y)=>hydBar(x-125,y-28,250,50)),
    A('Hidratació 15',260,40,(x,y)=>hydBar(x-125,y-28,250,15)),A('Botó',200,60,(x,y)=>{const m=mouse;mouse={x:-9,y:-9};btn('▶ JUGAR',x-90,y-50,180,46,()=>{},true);mouse=m;buttons=[];}),
    A('Botó secundari',200,60,(x,y)=>{const m=mouse;mouse={x:-9,y:-9};btn('A DALT',x-90,y-50,180,46,()=>{});mouse=m;buttons=[];}),
