@@ -61,7 +61,7 @@ let hacked=store.get('cholvi_root',false);
 try{console.log('%cCHOLVI.EXE','font:900 34px Trebuchet MS,Verdana;color:#7cc4f2;text-shadow:3px 3px 0 #14324f');
 console.log('%cHola, Cholvi. Sabíem que obriries la consola.\nAcí no hi ha res a vore... o sí.\n\nPista 1: hi ha un objecte global que no hauria d\'estar ací. Els que comencen per __ solen amagar coses.','color:#2f9e5b;font:bold 13px monospace');}catch(e){}
 /* ================= AJUSTOS ================= */
-const S=Object.assign({vol:.8,music:true,sfx:true,moon:false,bighead:false,roig:false,lang:0},store.get('cholvi_settings',{}));
+const S=Object.assign({vol:.8,music:true,sfx:true,moon:false,bighead:false},store.get('cholvi_settings',{}));
 function saveS(){store.set('cholvi_settings',S);}
 let MASTER=null;function dest(){if(!MASTER){MASTER=AC.createGain();MASTER.gain.value=S.vol;MASTER.connect(AC.destination);}return MASTER;}
 const G=()=>S.moon?560:1150;
@@ -281,7 +281,7 @@ function btn(label,x,y,w,h,fn,primary=false,small=false){buttons.push({label,x,y
   X.save();X.translate(0,dn?3:0);
   RR(x,y+5,w,h,h/2,'#14324f',0);RR(x,y,w,h,h/2,primary?(hov?'#ffe066':'#ffd34d'):(hov?'#ffffff':'#e8f2fa'),3);
   RR(x+8,y+4,w-16,h*.32,h*.16,'rgba(255,255,255,.5)',0);
-  let fz=small?13:18;X.font=`bold ${fz}px ${FONT}`;while(fz>9&&X.measureText(label).width>w-28){fz--;X.font=`bold ${fz}px ${FONT}`;}
+  let fz=small?13:18;X.font=`bold ${fz}px ${FONT}`;while(fz>9&&X.measureText(label).width>w-Math.min(28,w*.3)){fz--;X.font=`bold ${fz}px ${FONT}`;}
   T(label,x+w/2,y+h/2+1,fz,OL);X.restore();}
 function handleButtons(){if(mouse.click){for(const b of buttons)if(mouse.x>b.x&&mouse.x<b.x+b.w&&mouse.y>b.y&&mouse.y<b.y+b.h){SFX.click();b.fn();break;}}
   if(hit('enter')){const p=buttons.find(b=>b.primary);if(p){SFX.click();p.fn();}}}
@@ -396,7 +396,6 @@ function sLobby(dt){
 
 /* ---- AJUSTOS I CRÈDITS ---- */
 let setOpen=false,setPage='main';
-const LANGS=['Valencià','Valencià de l\'Horta','Valencià, però més'];
 function applyAudio(){if(MASTER)MASTER.gain.setTargetAtTime(S.vol,AC.currentTime,.05);try{SONG.volume=.7*S.vol;VOICE.volume=.8*S.vol;}catch(e){}
   if(!S.music){lmusStop();amStop();musStop();try{SONG.pause()}catch(e){}}if(!S.sfx){try{VOICE.pause()}catch(e){}}saveS();}
 function gearIcon(cx,cy,r,col){X.save();X.translate(cx,cy);X.rotate(t*.4);X.fillStyle=col;X.beginPath();for(let i=0;i<8;i++){X.rotate(TAU/8);X.rect(-r*.22,-r,r*.44,r*.5);}X.fill();X.beginPath();X.arc(0,0,r*.7,0,TAU);X.fill();X.restore();
@@ -404,23 +403,21 @@ function gearIcon(cx,cy,r,col){X.save();X.translate(cx,cy);X.rotate(t*.4);X.fill
 function drawGear(){const x=W-58,y=12,w=44,h=40,hov=mouse.x>x&&mouse.x<x+w&&mouse.y>y&&mouse.y<y+h;buttons.push({label:'⚙',x,y,w,h,fn:()=>{setOpen=true;setPage='main';toasts=[];}});
   RR(x,y+4,w,h,12,'#14324f',0);RR(x,y,w,h,12,hov?'#fff':'#e8f2fa',3);gearIcon(x+w/2,y+h/2,12,OL);}
 function updSettings(){if(hit('escape')){if(setPage==='credits')setPage='main';else setOpen=false;}}
-function sRow(i,label,val,fn,minus,plus){const y=128+i*40;T(label,250,y,15,OL,'left');
-  if(minus){btn('−',520,y-16,40,32,minus,false,true);RR(568,y-8,120,16,8,'#dfe9f1',2);if(S.vol>0)RR(568,y-8,Math.max(16,120*S.vol),16,8,'#2e86de',2);T(Math.round(S.vol*100)+'%',728,y,13,OL);btn('+',756,y-16,40,32,plus,false,true);}
-  else btn(val,520,y-16,276,32,fn,false,true);}
-function drawSettings(){X.fillStyle='rgba(15,42,68,.6)';X.fillRect(0,0,W,H);RR(210,50,540,440,18,'#fff',4);
-  const x0=704,y0=62;btn('×',x0,y0,34,34,()=>{if(setPage==='credits')setPage='main';else setOpen=false;},false,false);
-  if(setPage==='credits'){T('CRÈDITS',480,84,24,OL);
-    const lines=CONFIG.CREDITS.split('\n');let yy=140;for(const l of lines){yy=wrap(l,480,yy,440,24,15,'#34495e')+26;}
-    btn('← TORNAR',380,424,200,44,()=>setPage='main',true,true);return;}
-  T('AJUSTOS',480,84,24,OL);
+function sRow(i,label,val,fn,minus,plus){const y=150+i*56;T(label,262,y,16,OL,'left');
+  if(minus){btn('−',474,y-18,40,36,minus,false,false);RR(524,y-8,112,16,8,'#dfe9f1',2);if(S.vol>0)RR(524,y-8,Math.max(16,112*S.vol),16,8,'#2e86de',2);btn('+',646,y-18,40,36,plus,false,false);T(Math.round(S.vol*100)+'%',580,y+24,12,'#607d8b');}
+  else btn(val,474,y-18,212,36,fn,false,true);}
+function drawSettings(){X.fillStyle='rgba(15,42,68,.6)';X.fillRect(0,0,W,H);RR(230,50,500,440,18,'#fff',4);
+  btn('×',680,64,36,36,()=>{if(setPage==='credits')setPage='main';else setOpen=false;},false,false);
+  if(setPage==='credits'){T('CRÈDITS',480,86,24,OL);
+    const lines=CONFIG.CREDITS.split('\n');let yy=140;for(const l of lines){yy=wrap(l,480,yy,420,24,15,'#34495e')+26;}
+    btn('← TORNAR',380,420,200,46,()=>setPage='main',true,false);return;}
+  T('AJUSTOS',480,86,24,OL);LN([262,112,698,112],2,'#e3ecf3');
   sRow(0,'Volum','',null,()=>{S.vol=Math.max(0,Math.round((S.vol-.1)*10)/10);applyAudio();SFX.click();},()=>{S.vol=Math.min(1,Math.round((S.vol+.1)*10)/10);applyAudio();SFX.click();});
   sRow(1,'Música',S.music?'SÍ':'NO',()=>{S.music=!S.music;applyAudio();});
   sRow(2,'Efectes de so',S.sfx?'SÍ':'NO',()=>{S.sfx=!S.sfx;applyAudio();});
-  sRow(3,'Gravetat',S.moon?'LLUNA (bots de 2 metres)':'TERRA (avorrida)',()=>{S.moon=!S.moon;saveS();toast(S.moon?'Gravetat lunar activada a la pista. Neil Armstrong aprova.':'Tornem a la Terra. Les caigudes tornen a fer mal.','#fff',true);});
+  sRow(3,'Gravetat',S.moon?'LLUNA (bots de 2 m)':'TERRA (avorrida)',()=>{S.moon=!S.moon;saveS();toast(S.moon?'Gravetat lunar activada a la pista. Neil Armstrong aprova.':'Tornem a la Terra. Les caigudes tornen a fer mal.','#fff',true);});
   sRow(4,'Cap gegant',S.bighead?'SÍ (aerodinàmica: 0)':'NO',()=>{S.bighead=!S.bighead;saveS();});
-  sRow(5,'Juan Roig',S.roig?'OMNIPRESENT':'DE TANT EN TANT',()=>{S.roig=!S.roig;saveS();roig.t=Math.min(roig.t,S.roig?3:roig.t);});
-  sRow(6,'Idioma',LANGS[S.lang],()=>{S.lang=(S.lang+1)%LANGS.length;saveS();toast('Idioma canviat. No es nota res, però ara és més autèntic.','#fff',true);});
-  btn('CRÈDITS',380,424,200,44,()=>setPage='credits',true,true);}
+  btn('CRÈDITS',380,420,200,46,()=>setPage='credits',true,false);}
 
 /* ---- MINIJOC: TAULA D'EQUILIBRI ---- */
 const BAL={phase:'intro',t:0,tilt:0,vel:0,pos:0,pv:0,gust:0,best:store.get('cholvi_bal',0),side:1};
@@ -807,7 +804,7 @@ const ROIG=new Image();ROIG.src='data:image/webp;base64,UklGRqIYAABXRUJQVlA4WAoA
 const ROIGW=[[-104,-112],[-60,-112],[-16,-112],[28,-112],[72,-112],[-104,-70],[28,-70],[72,-70]];
 const ROIGL=['Cultura de l\'esforç!','Tu has fitxat hui?','Això en Consum no passa.','Cholvi, tu estàs de guàrdia hui.','Escolta, que m\'ha arribat un correu de Netflix. L\'òbric?','Cholvi, per què no em funciona el wifi?'];
 let roig={t:rnd(30,45),show:0,w:0,line:''};
-function updRoig(dt){if(roig.show>0){roig.show-=dt;if(roig.show<=0){roig.t=S.roig?rnd(6,12):rnd(30,60);try{VOICE.pause()}catch(e){}}}else{roig.t-=dt;if(roig.t<=0){roig.show=ROIG_T;roig.w=Math.floor(rnd(0,ROIGW.length));roig.line=pick(ROIGL);if(!muted&&S.sfx&&AC)try{VOICE.currentTime=0;VOICE.volume=.8*S.vol;VOICE.play().catch(()=>{})}catch(e){}}}}
+function updRoig(dt){if(roig.show>0){roig.show-=dt;if(roig.show<=0){roig.t=rnd(30,60);try{VOICE.pause()}catch(e){}}}else{roig.t-=dt;if(roig.t<=0){roig.show=ROIG_T;roig.w=Math.floor(rnd(0,ROIGW.length));roig.line=pick(ROIGL);if(!muted&&S.sfx&&AC)try{VOICE.currentTime=0;VOICE.volume=.8*S.vol;VOICE.play().catch(()=>{})}catch(e){}}}}
 function drawRoig(){if(roig.show<=0||!ROIG.complete)return;const [wx,wy]=ROIGW[roig.w],ox=390+wx,oy=212+wy;const k=Math.min(1,(ROIG_T-roig.show)*4,roig.show*4);
   X.save();X.beginPath();X.rect(ox-30,oy-70,92,98);X.clip();const h=58,w=h*ROIG.width/ROIG.height;X.drawImage(ROIG,ox+16-w/2,oy+30-h*k,w,h);X.restore();
   RR(ox-2,oy+24,36,6,2,'#fff',2);
