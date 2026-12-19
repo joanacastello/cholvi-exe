@@ -644,7 +644,7 @@ function startRide(){setTimeout(musStart,0);
   const picks=[...Array(14).keys()].sort(()=>Math.random()-.5).slice(0,3);
   RD={dist:0,speed:120,x:0,vx:0,z:0,vz:0,trick:0,trickT:0,combo:0,fallT:0,inv:0,iceT:0,iceDir:1,hyd:100,glow:0,score:0,time:0,
     st:{carts:0,kids:0,bottles:0,tricks:0,sweat:0,falls:0,cards:0},objs:[],kids:[],parts:[],next:600,nextB:500,nextR:1500,nextK:9,hurt:0,
-    cards:picks.map((c,i)=>({c,y:LEN*(.18+i*.27+rnd(0,.12))})),end:0,dead:0,count:1.6,warned:{}};
+    intro:!store.get('cholvi_nointro',false),cards:picks.map((c,i)=>({c,y:LEN*(.18+i*.27+rnd(0,.12))})),end:0,dead:0,count:1.6,warned:{}};
   RD.cards.forEach(c=>RD.objs.push({k:'card',x:rnd(-150,150),y:c.y,c:c.c}));
   toasts=[];}
 function place(k,y,extra={}){let x=rnd(-TRACKW+25,TRACKW-25);for(let i=0;i<8;i++){if(!RD.objs.some(o=>Math.abs(o.y-y)<110&&Math.abs(o.x-x)<90))break;x=rnd(-TRACKW+30,TRACKW-30);}RD.objs.push(Object.assign({k,x,y},extra));}
@@ -712,8 +712,9 @@ function updRide(dt){const r=RD;if(r.count>0){r.count-=dt;}
 }
 function hash(n){const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);}
 function sRide(dt){const r=RD;
-  if(!r.dead&&!r.end&&(hit('p')||hit('escape'))){r.paused=!r.paused;}
-  if(!r.paused)updRide(dt);MUS.hold=!!r.paused;
+  if(r.intro&&(hit('space')||hit('enter'))){r.intro=false;}
+  if(!r.intro&&!r.dead&&!r.end&&(hit('p')||hit('escape'))){r.paused=!r.paused;}
+  if(!r.paused&&!r.intro)updRide(dt);MUS.hold=!!r.paused||!!r.intro;
   X.fillStyle='#dbe9f5';X.fillRect(0,0,W,H);
   // pista
   const a=proj(-TRACKW-40,-700),b=proj(-TRACKW-40,1400),c=proj(TRACKW+40,1400),d=proj(TRACKW+40,-700);P([...a,...b,...c,...d],'#ffffff',0);
@@ -758,6 +759,7 @@ function sRide(dt){const r=RD;
   RR(W-170,12,156,34,12,'rgba(255,255,255,.92)',3);T('PUNTS  '+r.score,W-92,29,15,OL);
   if(r.count>0)T(r.count>.5?'PREPARA\'T...':'AU, VINGA!',W/2,180,40,'#ffd34d','center',8);
   if(r.time<7&&r.count<=0)T('← → moure\'t · ESPAI botar · 1-4 trucs en l\'aire',W/2,H-96,14,'#14324f');
+  if(r.intro){drawIntro(r);return;}
   if(!r.dead&&!r.end&&!r.paused)btn('❚❚',W-218,12,40,34,()=>{r.paused=true;},false,true);
   if(r.paused){X.fillStyle='rgba(15,42,68,.6)';X.fillRect(0,0,W,H);RR(W/2-190,150,380,230,18,'#fff',4);
     T('PAUSA',W/2,192,34,OL);T('Cholvi aprofita per a beure aigua. No, de veres que no.',W/2,228,12,'#607d8b','center',0,'normal');
@@ -765,6 +767,24 @@ function sRide(dt){const r=RD;
     btn('TORNAR A DALT',W/2-140,312,280,46,()=>{r.paused=false;initLobby();go('lobby');});
     T(isTouch?'':'P o Esc per a continuar',W/2,394,11,'#fff','center',0,'normal');return;}
   drawToasts(dt);}
+
+/* ---- INSTRUCCIONS DE LA PISTA ---- */
+function drawIntro(r){X.fillStyle='rgba(15,42,68,.72)';X.fillRect(0,0,W,H);RR(70,26,820,488,18,'#fff',4);
+  T('COM ES BAIXA',480,58,26,OL);LN([110,82,850,82],2,'#e3ecf3');
+  const tc=isTouch;
+  const sec=(x,y,title,lines,icon)=>{if(icon){X.save();icon();X.restore();}T(title,x+56,y,15,'#2e86de','left');lines.forEach((l,i)=>T(l,x+56,y+21+i*18,12.5,'#34495e','left',0,'bold'));};
+  sec(96,110,'MOURE\'S',[tc?'◀ ▶ per a anar a esquerra i dreta.':'← → (o A D) per a anar a esquerra i dreta.','La baixada és automàtica i va accelerant.'],()=>{drawCholvi(122,140,{board:1,boardRot:.56,s:.55,noShadow:1});});
+  sec(96,186,'BOTS I TRUCS',[tc?'BOT per a botar. En l\'aire, TRUC.':'ESPAI per a botar. En l\'aire, tecles 1 2 3 4:',tc?'El truc depén de l\'alçada del bot.':'1 Grab 100 · 2 180º 200 · 3 360º 400 · 4 Backflip 700','Encadena trucs en un bot: COMBO x2, x3...'],()=>{drawCholvi(122,232,{board:1,boardRot:.56,s:.55,noShadow:1,z:10,trick:4,trickP:.3});});
+  sec(96,280,'RAMPES',['Passa per damunt d\'una rampa i botaràs molt més alt:','és el millor moment per a fer combos.'],()=>{X.translate(116,316);X.scale(.3,.3);drawRamp(0,0);});
+  sec(96,358,'PUNTS',['Cada truc suma punts. El rècord ix al cartell de la cima.'],()=>{T('+400',122,362,18,'#ffd34d','center',4);});
+  sec(500,110,'HIDRATACIÓ',['La barra baixa sola tota l\'estona.','Cada colp et lleva un 12 %.','Si arriba a 0 %, s\'ha acabat la baixada.'],()=>{drawBottle(526,150,.8);});
+  sec(500,200,'AIGUA',['Arreplega botelles: +22 % d\'hidratació.','Si la barra està baixa, n\'ixen més.'],()=>{drawBottle(516,236,.6);drawBottle(536,240,.6);});
+  sec(500,280,'OBSTACLES',['Carrets, pedres i xiquets: esquiva\'ls o caus.','Els troncs es poden botar. El gel et fa lliscar.'],()=>{X.translate(526,318);X.scale(.5,.5);drawCart(0,0,0);});
+  sec(500,358,'CARTES',['Cada baixada amaga 3 cartes de Magic a l\'atzar.','Arreplega-les per a completar l\'àlbum de la cima.'],()=>{drawCard(512,346,26,CARDS[0],true);});
+  const nh=store.get('cholvi_nointro',false);
+  btn((nh?'☑':'☐')+'  No tornar a mostrar',110,440,240,40,()=>{store.set('cholvi_nointro',!nh);},false,true);
+  btn('▶  A BAIXAR!',560,434,280,52,()=>{r.intro=false;},true);
+  T(tc?'':'ESPAI per a començar · P per a pausar durant la baixada',480,500,11,'#8aa1b4','center',0,'normal');}
 
 /* ---- GAME OVER ---- */
 function sOver(dt){const g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8fc9ef');g.addColorStop(1,'#eaf5ff');X.fillStyle=g;X.fillRect(0,0,W,H);
