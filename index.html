@@ -321,7 +321,7 @@ let scene='loading',sceneT=0;function go(s){scene=s;sceneT=0;buttons=[];if(s!=='
 let t=0,deaths=store.get('cholvi_deaths',0);
 
 /* ---- LOADING ---- */
-const LOADMSG=['Carregant habilitats de snowboard...','Verificant sistemes de seguretat de Mercadona...','Comprovant hores de gimnàs...','Barallant les cartes de Magic...','WARNING: Suor excessiva detectada.','Sistema llest. (1 port obert)'];
+const LOADMSG=['Carregant habilitats de snowboard...','Verificant sistemes de seguretat de Mercadona...','Comprovant hores de gimnàs...','Barallant les cartes de Magic...','WARNING: Suor excessiva detectada.','Sistema llest.'];
 function sLoading(dt){if(AC&&!bootPlayed&&sceneT<3.5){try{AC.resume();}catch(e){}if(AC.state==='running')sfxBoot();}
 sky();snow(dt);logo(W/2,110,1);
   drawCholvi(300,420,{s:2.2,sweat:sceneT>4.2?.6:0});X.save();X.translate(370,420);X.rotate(-.15);boardShape(0,-80,Math.PI/2,BOARD,120);X.restore();
@@ -330,7 +330,13 @@ sky();snow(dt);logo(W/2,110,1);
   X.save();X.beginPath();X.roundRect(bx+5,by+5,(bw-10)*p,24,12);X.clip();X.fillStyle='#2e86de';X.fillRect(bx,by,bw,34);
   for(let i=-2;i<30;i++){P([bx+i*24+(p<1?(t*40)%24:0),by+34,bx+i*24+12+(p<1?(t*40)%24:0),by,bx+i*24+24+(p<1?(t*40)%24:0),by,bx+i*24+12+(p<1?(t*40)%24:0),by+34],'#5dade2',0);}X.restore();
   RR(bx,by,bw,34,17,null,3);T(Math.round(p*100)+'%',bx+bw/2,by+17,15,OL);
-  const warn=idx===4;if(!warn||Math.floor(t*4)%2)T(LOADMSG[idx],bx+bw/2,by+62,16,warn?'#ff5a4a':'#14324f','center',warn?0:0);
+  const warn=idx===4;
+  if(idx===5){X.font=`bold 16px ${FONT}`;const a1='Sistema llest. ',a2='(1 port obert)',w1=X.measureText(a1).width,w2=X.measureText(a2).width,tot=w1+w2+30,x0=bx+bw/2-tot/2,yy=by+62;
+    T(a1,x0,yy,16,'#14324f','left');T(a2,x0+w1,yy,16,'#e0201b','left');
+    const ax=x0+w1+w2+18,on=Math.floor(t*3)%2===0;
+    if(on){X.strokeStyle='#e0201b';X.lineWidth=2;for(const [dx,dy] of [[-11,-6],[11,-6],[-8,-12],[8,-12]]){X.beginPath();X.moveTo(ax+dx*.6,yy-4+dy*.6);X.lineTo(ax+dx,yy-4+dy);X.stroke();}}
+    X.beginPath();X.arc(ax,yy+1,7,Math.PI,0);X.lineTo(ax+7,yy+5);X.lineTo(ax-7,yy+5);X.closePath();fs(on?'#ff3b30':'#b3261e',2);RR(ax-9,yy+5,18,4,2,OL,0);}
+  else if(!warn||Math.floor(t*4)%2)T(LOADMSG[idx],bx+bw/2,by+62,16,warn?'#ff5a4a':'#14324f','center',0);
   T('v0.7.13'+(hacked?'  ·  ROOT ✓':''),16,H-16,11,hacked?'#2f9e5b':'#5f7f9c','left');
   if(p>=1){btn('▶  COMENÇAR',bx+100,by+96,200,52,()=>{audioInit();if(AC&&!muted&&!bootPlayed){bootPlayed=true;sfxChime(AC.currentTime+.02);}initLobby();go('lobby')},true);}}
 
