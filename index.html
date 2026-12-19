@@ -1211,6 +1211,7 @@ const SC={rave:sRave,office:sOffice,root:sRoot,loading:sLoading,lobby:sLobby,rid
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;sceneT+=dt;
   if(hit('m')){muted=!muted;if(muted){try{SONG.pause();VOICE.pause()}catch(e){}musStop();lmusStop();amStop();rvStop();}else if(scene==='ride')musStart();}
   const prevButtons=buttons;buttons=[];X.setTransform(KS,0,0,KS,0,0);X.imageSmoothingEnabled=true;X.imageSmoothingQuality='high';X.globalAlpha=1;
+  try{if((!(scene==='lobby'||scene==='office')||albumOpen)&&!SONG.paused){SONG.pause();SONG.currentTime=0;}}catch(e){}
   SC[scene](dt);
   if(scene!=='ride')drawToasts(dt);
   handleButtons();
