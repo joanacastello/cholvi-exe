@@ -432,6 +432,7 @@ function leaveOffice(){initLobby();LB.x=390;LB.y=306;LB.dir='front';toasts=[];}
 function crackSfx(){if(!AC||muted||!S.sfx)return;const o=stOut(.5),t0=AC.currentTime;nz(o,t0,.07,.35,4500);tn(o,t0,1800,.06,'square',.06,300);}
 function typeTick(){if(!AC||muted||!S.sfx)return;const o=stOut(.25);tn(o,AC.currentTime,rnd(1800,3600),.012,'square',.03);}
 function deskBlock(x,y){return DESKS.some(([dx,dy])=>x>dx-70&&x<dx+70&&y>dy-30&&y<dy+66)||(x>860&&y<250);}
+function standUp(){const [cdx,cdy]=DESKS[CHOLVID];OF.sit=false;OF.px=cdx;OF.py=cdy+110;OF.dir='front';}
 function updOffice(dt){OF.enterT+=dt;
   // treballadors: algú s'atura de tant en tant
   OF.idleT-=dt;if(OF.idle<0&&OF.idleT<=0){const c=[0,1,2,3,5,7];OF.idle=pick(c);}
@@ -449,14 +450,15 @@ function updOffice(dt){OF.enterT+=dt;
   for(let i=0;i<8;i++)OF.shake[i]=Math.max(0,OF.shake[i]-dt);
   // Cholvi
   const [ldx,ldy]=DESKS[LUISD],[cdx,cdy]=DESKS[CHOLVID];
-  if(OF.sit){if(act()||Up()||Dn()||L()||Rt()){OF.sit=false;OF.px=cdx;OF.py=cdy+110;OF.dir='front';}return;}
+  if(OF.sit){if(hit('escape')||Up()||Dn()||L()||Rt()){standUp();}else if(hit('enter')||hit('space')){openTerm();}return;}
   let mx=(Rt()?1:0)-(L()?1:0),my=(Dn()?1:0)-(Up()?1:0);
   if(mx||my){const n=Math.hypot(mx,my),nx=clamp(OF.px+mx/n*215*dt,40,920),ny=clamp(OF.py+my/n*215*dt*.85,190,530);OF.walk+=dt*14;OF.dir=my<0?'back':mx?'side':'front';OF.flip=mx<0;
     if(!deskBlock(nx,ny)){OF.px=nx;OF.py=ny;}else if(!deskBlock(nx,OF.py))OF.px=nx;else if(!deskBlock(OF.px,ny))OF.py=ny;}else OF.walk=0;
   if(OF.py>522&&Math.abs(OF.px-480)<60&&OF.enterT>.6){leaveOffice();return;}
   const nearLuis=Math.hypot(OF.px-ldx,OF.py-(ldy+90))<70,nearMine=Math.hypot(OF.px-cdx,OF.py-(cdy+90))<70,nearRack=OF.px>820&&OF.py<300;
-  OF.prompt=nearMine?'ESPAI · Seure a la teua taula':nearLuis?'ESPAI · Mirar el lloc de Luis':nearRack?'ESPAI · Llegir l\'etiqueta':'';
-  if(act()){if(nearMine){OF.sit=true;OF.say='Ja era hora, Cholvi.';OF.sayT=2.5;toast('Teclejant com un professional. (Qualsevol tecla per a alçar-te)');}
+  const nearExit=OF.py>460&&Math.abs(OF.px-480)<90;
+  OF.prompt=nearExit?'ESPAI · Eixir a la cima':nearMine?'ESPAI · Seure a la teua taula':nearLuis?'ESPAI · Mirar el lloc de Luis':nearRack?'ESPAI · Llegir l\'etiqueta':'';
+  if(act()){if(nearExit){leaveOffice();return;}if(nearMine){OF.sit=true;OF.say='Ja era hora, Cholvi.';OF.sayT=2.5;toasts=[];}
     else if(nearLuis)toast('L\'antic lloc de Luis. Des que se\'n va anar, ningú s\'ha atrevit a seure-hi.','#fff',true);
     else if(nearRack)toast('Servidor MIT-HORTA en manteniment. S/N 0713. No toqueu res.','#fff',true);}}
 function drawWorker(dx,dy,i,wc){const w=wc||WK[i],idle=OF.idle===i,sh=OF.shake[i]>0?Math.sin(t*60)*3:0,jump=OF.shake[i]>0?-Math.abs(Math.sin(OF.shake[i]*12))*10:0;
@@ -466,8 +468,8 @@ function drawWorker(dx,dy,i,wc){const w=wc||WK[i],idle=OF.idle===i,sh=OF.shake[i
   const osc=idle?0:Math.sin(t*38+i*1.7)*4,osc2=idle?0:Math.sin(t*41+i)*4;
   if(idle){LN([16,14,22,-14],7,w[0]);RR(16,-30,14,22,3,'#222',2);RR(18,-28,10,16,2,'#7fd1ff',0);LN([-16,14,-10,-2],7,w[0]);}
   else{LN([-16,14,-11+osc,-4],7,w[0]);LN([16,14,11+osc2,-4],7,w[0]);E(-11+osc,-5,4,4,SKIN,2);E(11+osc2,-5,4,4,SKIN,2);}
-  if(i===7&&Math.floor(t)%2===0&&CARLOS.complete){const h=40,cw=h*CARLOS.width/CARLOS.height;X.drawImage(CARLOS,-cw/2,-26,cw,h);}
-  else{E(0,-6,15,15,w[1],3);if(i===7){X.beginPath();X.arc(0,-8,15,Math.PI,0);X.closePath();fs('#111',3);RR(-6,-12,12,5,2,'#111',0);}}
+  if(i===7&&Math.floor(t)%2===0&&CARLOS.complete){const h=56,cw=h*CARLOS.width/CARLOS.height;X.drawImage(CARLOS,-cw/2,-38,cw,h);}
+  else if(i===7){E(0,-8,19,19,w[1],3);X.beginPath();X.arc(0,-11,19,Math.PI,0);X.closePath();fs('#111',3);RR(-7,-16,14,6,2,'#111',0);}else E(0,-6,15,15,w[1],3);
   if(!idle){X.globalAlpha=.6;LN([-24,-8+osc,-30,-12+osc],2);LN([24,-8+osc2,30,-12+osc2],2);X.globalAlpha=1;
     if(Math.floor(t*1.3+i*.7)%5===0)T(['#@!','!!!','%&$*'][(i+Math.floor(t))%3],0,-36,13,'#c0392b','center',3);}
   else T('...',0,-34,13,'#607d8b','center',3);
@@ -502,7 +504,7 @@ function drawDesk(dx,dy,i){const luis=i===LUISD,mine=i===CHOLVID;
   if(luis){RR(dx+34,dy-30,18,16,3,'#c9965f',2);LN([dx+43,dy-30,dx+40,dy-44],2,'#7a5a2a');LN([dx+43,dy-30,dx+48,dy-42],2,'#7a5a2a');E(dx+38,dy-45,4,2,'#a08a4a',0);
     X.save();X.translate(dx-44,dy-16);X.rotate(-.12);RR(-11,-10,22,20,1,'#fff59a',1);T('Adéu!',0,0,7,OL);X.restore();
     RR(dx-24,dy+42,48,52,10,'#3d4550',3);RR(dx-36,dy+50,72,28,6,'#ffd34d',3);T('LUIS',dx,dy+65,17,OL);}
-  if(mine){RR(dx+36,dy-20,22,18,3,'#fff',2);E(dx+47,dy-20,8,3,'#6d4526',0);if(!OF.sit)RR(dx-24,dy+42,48,52,10,'#3d4550',3);}}
+  if(mine){X.save();X.translate(dx+40,dy-74);X.rotate(.12);RR(-13,-12,26,24,1,'#fff59a',1.5);T('F12',0,0,10,'#c0392b');X.restore();RR(dx+36,dy-20,22,18,3,'#fff',2);E(dx+47,dy-20,8,3,'#6d4526',0);if(!OF.sit)RR(dx-24,dy+42,48,52,10,'#3d4550',3);}}
 function drawRoigBody(x,y){SH(x,y,22,7);
   RR(x-13,y-26,11,26,4,'#1f2a44',3);RR(x+2,y-26,11,26,4,'#1f2a44',3);
   RR(x-18,y-62,36,40,10,'#22305a',3);P([x-7,y-62,x+7,y-62,x,y-44],'#fff',1.5);P([x-3,y-58,x+3,y-58,x+2,y-40,x,y-37,x-2,y-40],'#e88fb4',1.5);
@@ -539,7 +541,18 @@ function sOffice(dt){updOffice(dt);
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.d());
   if(OF.sayT>0){X.font=`bold 13px ${FONT}`;const tw=X.measureText(OF.say).width+22,bx=clamp(OF.rx-tw/2,8,W-tw-8),by=OF.ry-150;RR(bx,by,tw,30,10,'#fff',3);P([OF.rx-6,by+30,OF.rx+6,by+30,OF.rx,by+42],'#fff',0);T(OF.say,bx+tw/2,by+15,13,OL);}
   if(OF.prompt&&!OF.sit){X.font=`bold 13px ${FONT}`;const tw=X.measureText(OF.prompt).width+24;RR(OF.px-tw/2,OF.py-120,tw,26,12,'#ffd34d',3);T(OF.prompt,OF.px,OF.py-107,13,OL);}
+  if(OF.sit&&!termOpen)drawMyScreen();
   if(OF.enterT<.4){X.fillStyle=`rgba(255,255,255,${1-OF.enterT/.4})`;X.fillRect(0,0,W,H);}}
+function drawMyScreen(){X.fillStyle='rgba(10,20,30,.55)';X.fillRect(0,0,W,H);
+  RR(150,40,660,420,14,'#222',4);RR(166,56,628,372,6,'#14324f',0);
+  RR(166,56,628,28,6,'#0d2238',0);T('MERCADONA IT · Estació de treball de Cholvi',180,70,12,'#bfe3f5','left');T(new Date().toTimeString().slice(0,5),780,70,12,'#bfe3f5','right');
+  RR(190,100,580,200,8,'#fff',2);RR(190,100,580,30,8,'#2f9e5b',0);T('✉  Correu · 1 missatge nou',204,115,13,'#fff','left');
+  T('De: seguretat@mercadona-it.es',206,148,12,'#607d8b','left');T('Assumpte: ALERTA · Port obert detectat',206,168,13,OL,'left');
+  wrap('Algú ha deixat notes amagades a la consola del navegador. Prem F12 i revisa-ho. Quan tingues la contrasenya, entra com a root des del terminal.',480,198,540,20,13,'#34495e');
+  T('— L\'equip de seguretat (o siga, tu)',206,280,11,'#607d8b','left',0,'normal');
+  btn('>_  OBRIR TERMINAL',206,330,270,50,()=>openTerm(),true,true);btn('ALÇAR-SE',494,330,270,50,()=>standUp(),false,true);
+  RR(388,460,184,22,4,'#333',2);RR(450,436,60,26,2,'#333',2);
+  T(isTouch?'':'ENTER per al terminal · fletxes o Esc per a alçar-te',480,500,11,'#fff','center',0,'normal');}
 
 /* ---- MINIJOC: TAULA D'EQUILIBRI ---- */
 const BAL={phase:'intro',t:0,tilt:0,vel:0,pos:0,pv:0,gust:0,best:store.get('cholvi_bal',0),side:1};
