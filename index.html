@@ -362,7 +362,7 @@ function nearest(){let best=null,bd=1e9;for(const s of SOLIDS){if(!s.k)continue;
 function sLobby(dt){
   // update
   lobbyExtras(dt);if(!albumOpen&&!setOpen)updRoig(dt);
-  {const d=Math.hypot(LB.x-180,(LB.y-250)*1.2),k=albumOpen?0:clamp(1-(d-70)/330,0,1);RV.near=k;rvSet(.05+.33*k*k,260+k*k*1400);}
+  {const d=Math.hypot(LB.x-180,(LB.y-250)*1.2),k=albumOpen?0:clamp(1-(d-70)/150,0,1);RV.near=k*.8;rvSet(.2*k*k*k,220+k*k*800);}
   if(setOpen){updSettings();}else if(albumOpen){updAlbum();}else if(LB.auto>0){LB.auto+=dt;LB.y+=90*dt;LB.walk+=dt*10;LB.dir='front';if(LB.auto>1.0){startRide();go('ride');return;}}
   else if(LB.mode==='balance'){updBalance(dt);
   } else {
