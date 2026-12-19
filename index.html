@@ -1090,28 +1090,27 @@ function rvSet(target,cut){if(!RV.on&&target>0.001)rvStart();RV.target=target*(S
 
 /* --- escena --- */
 const RAVE={px:480,py:505,dir:'back',flip:false,walk:0,enterT:0,dj:false};
+const RLINES=['"Este tema és brutal, qui és?"','"Demà no pense esquiar. Ni caminar."','"Has vist el meu forfet? L\'he perdut ballant."','"Jo baixe la roja amb els ulls tancats. Bé, en teoria."','"Una altra cançó i me\'n vaig. Ho dic des de les 6."','"Ací fa més calor que a l\'estiu a València."','"Les botes de snow no són per a ballar, ho confirme."','"Qui m\'ha xafat? Algú m\'ha xafat."','"Quan tanquen els remuntadors comença el de veritat."','"Tu també t\'has caigut hui en la pista, no? Es nota."','"No et coneixia sense el casc posat."','"Açò ho punxen en Berlín i no ho saben."'];
+const RHORTA='"Jo també sóc de l\'Horta, com tu. Això no ho oblides mai, eh? Ni en les contrasenyes."';
 const RCOL=['#ff2bd6','#00e5ff','#7c4dff','#ff1744','#00ff9d','#ffea00'];
 let DANCERS=[];
 function mkDancers(){DANCERS=[];const sk=['#f1c9a5','#d9a27a','#a86b43','#7a4a2a','#f5d6bd'],hr=['#111','#3b2a20','#c98b3a','#d9b45a','#e74c3c','#ddd'];
-  const spots=[];for(let i=0;i<120&&spots.length<26;i++){const x=rnd(190,800),y=rnd(255,470);if(Math.abs(x-480)<46&&y>380)continue;if(spots.every(s=>Math.hypot(s[0]-x,(s[1]-y)*1.5)>52))spots.push([x,y]);}
-  spots.forEach(([x,y],i)=>DANCERS.push({x,y,sk:pick(sk),hr:pick(hr),sh:pick(['#2b2b3a','#1e1e2a','#3a1f3f','#14324f','#222','#4a148c','#263238']),ph:rnd(0,1),arms:Math.random()<.35,hat:Math.random()<.2,glow:pick(RCOL),type:'norm'}));
+  const spots=[];for(let i=0;i<120&&spots.length<26;i++){const x=rnd(190,800),y=rnd(255,470);if(Math.abs(x-480)<48)continue;if(Math.abs(x-480)<100&&y<330)continue;if(spots.every(s=>Math.hypot(s[0]-x,(s[1]-y)*1.5)>52))spots.push([x,y]);}
+  spots.forEach(([x,y],i)=>DANCERS.push({x,y,line:pick(RLINES),sk:pick(sk),hr:pick(hr),sh:pick(['#2b2b3a','#1e1e2a','#3a1f3f','#14324f','#222','#4a148c','#263238']),ph:rnd(0,1),arms:Math.random()<.35,hat:Math.random()<.2,glow:pick(RCOL),type:'norm'}));
   // personatges especials (easter eggs)
-  const sp=[['luis',705,430],['magic',285,445],['kid',612,300],['ski',360,300]];
-  for(const [type,x,y] of sp){let j=DANCERS.findIndex(d=>Math.hypot(d.x-x,d.y-y)<60);if(j<0){DANCERS.push({});j=DANCERS.length-1;}Object.assign(DANCERS[j],{x,y,type,sk:'#f1c9a5',hr:'#3b2a20',sh:'#14324f',ph:rnd(0,1),arms:false,hat:false,glow:'#00e5ff'});}}
+  const sp=[['magic',285,445],['kid',612,330],['ski',360,330]];
+  for(const [type,x,y] of sp){let j=DANCERS.findIndex(d=>Math.hypot(d.x-x,d.y-y)<60);if(j<0){DANCERS.push({});j=DANCERS.length-1;}Object.assign(DANCERS[j],{x,y,type,sk:'#f1c9a5',hr:'#3b2a20',sh:'#14324f',ph:rnd(0,1),arms:false,hat:false,glow:'#00e5ff'});}const hd=DANCERS.filter(d=>d.type==='norm').sort((a,b)=>Math.abs(a.x-560)+Math.abs(a.y-420)-Math.abs(b.x-560)-Math.abs(b.y-420))[0];if(hd){hd.line=RHORTA;hd.horta=true;}}
 const RSPOTS=[
   {k:'dj',x:480,y:232,r:60,label:'ESPAI · Punxar',msgs:null},
-  {k:'bar',x:120,y:330,r:70,label:'ESPAI · Demanar a la barra',msgs:['"Ací sols servim aigua, Cholvi. Hidratació és vida."','"Aigua amb gas, sense gas, o... aigua."','"Un gintònic? Hui competixes, no? Pues aigua."']},
   {k:'taula',x:125,y:478,r:75,label:'ESPAI · Picar de la taula',msgs:['Dues tortilles de creïlla. Amb ceba, com ha de ser.','Lambrusco fresquet. El vi oficial de l\'après-ski.','La barra sols servix aigua... però la taula és una altra història.','Algú s\'ha menjat mitja tortilla. Les sospites apunten al xiquet pro.','Vi blanc. Una copeta i a la pista (de ball).']},
   {k:'wc',x:905,y:330,r:55,label:'ESPAI · Lavabo',msgs:['Cua de 40 minuts. Com la del telecadira.','Algú ha escrit a la porta: "Juan Roig estigué ací".','Porta tancada. Dins se sent algú parlant de Kubernetes.']},
-  {k:'flyer',x:240,y:226,r:46,label:'ESPAI · Llegir el cartell',msgs:['AFTER PRIVAT a la sala de servidors. Contrasenya: el teu barri + el número de sèrie del servidor.']},
   {k:'roig',x:840,y:315,r:50,label:'ESPAI · Parlar amb el senyor de les ulleres',msgs:['"Jo no estic ací. I tu tampoc, Cholvi."','"Dilluns a les 8:00. No ho oblides."','"Açò també és cultura de l\'esforç. Balla més fort."']},
-  {k:'luis',x:705,y:430,r:44,label:'ESPAI · Parlar amb Luis',msgs:['Luis: "Cholvi! Des que me\'n vaig anar, cada dissabte és açò."','Luis: "Les guàrdies? Per a vosaltres, xiquets."','Luis: "M\'he deixat el tupper a la nevera de l\'oficina. Quedeu-vos-el."']},
   {k:'magic',x:285,y:445,r:44,label:'ESPAI · Parlar',msgs:['"Una partideta de Magic? Tinc un mazo verd que és una bestialitat."','"Shhh, estic contant el meu mazo. 59... 60."','"Que no balle, que pense la meua jugada."']},
   {k:'kid',x:612,y:300,r:44,label:'ESPAI · Parlar amb el xiquet',msgs:['Xiquet pro: "Tu eres el de les caigudes a la pista, no?"','Xiquet pro: "La meua mare em deixa estar fins les 10."','Xiquet pro: "Jo faig el backflip i encara no he begut aigua hui."']},
   {k:'ski',x:360,y:300,r:44,label:'ESPAI · Parlar amb el de l\'esquí',msgs:['"No me lleve les botes d\'esquí ni per a dormir."','"Snowboarders... bé, ballant almenys no caieu."']}];
 function enterRave(){go('rave');Object.assign(RAVE,{px:480,py:505,dir:'back',walk:0,enterT:0,dj:false});if(!DANCERS.length)mkDancers();toasts=[];toast('APRÈS-SKI · Techno fosc fins que tanquen els remuntadors.','#ff2bd6',true);}
 function leaveRave(){RAVE.dj=false;initLobby();go('lobby');LB.x=200;LB.y=312;LB.dir='front';toasts=[];}
-function raveBlock(x,y){if(x<70||x>890||y<238||y>528)return true;if(y<262&&Math.abs(x-480)<120)return true;if(x<170&&y>270&&y<400)return true;if(x<200&&y>440&&y<505)return true;if(Math.hypot(x-840,(y-300)*1.6)<30)return true;
+function raveBlock(x,y){if(x<70||x>890||y<238||y>528)return true;if(y<262&&Math.abs(x-480)<120)return true;if(x<200&&y>440&&y<505)return true;if(Math.hypot(x-840,(y-300)*1.6)<30)return true;
   return DANCERS.some(d=>Math.hypot(d.x-x,(d.y-y)*1.6)<24);}
 function rNearest(){let b=null,bd=1e9;for(const s of RSPOTS){const d=Math.hypot(RAVE.px-s.x,(RAVE.py-s.y)*1.2);if(d<s.r&&d<bd){bd=d;b=s;}}return b;}
 function drawDancer(d,bt){const st=rvStepNow(),peak=RV.on&&rvPeak(st),build=RV.on&&rvBuild(st);
@@ -1139,7 +1138,6 @@ function drawBooth(bt){const st=rvStepNow();
   const dj=RAVE.dj;if(!dj){const b=Math.abs(Math.sin(Math.PI*bt))*4;X.save();X.translate(480,152-b);RR(-15,-36,30,34,9,'#111',2.5);E(0,-48,13,13,'#f1c9a5',2.5);X.beginPath();X.ellipse(0,-52,14,9,0,Math.PI,TAU);X.fillStyle='#2b1a10';X.fill();
     X.beginPath();X.arc(0,-50,15,Math.PI,TAU);X.lineWidth=3;X.strokeStyle='#ff2bd6';X.stroke();E(-15,-48,4,6,'#ff2bd6',1.5);E(15,-48,4,6,'#ff2bd6',1.5);
     LN([-12,-30,-26,-10+Math.sin(t*9)*3],6,'#111');LN([12,-30,26,-14],6,'#111');X.restore();}
-  RR(380,190,200,24,5,'#0a0a10',2);const gl=.6+.4*Math.abs(Math.sin(Math.PI*bt));X.save();X.shadowColor='#ff2bd6';X.shadowBlur=14*gl;T(dj?'DJ CHOLVI b2b DJ JOANA':'DJ JOANA',480,202,12,'#ff8af0');X.restore();
   // altaveus
   for(const x of [300,660]){RR(x-30,140,60,96,6,'#0d0d12',3);const p=1+.1*Math.abs(Math.sin(Math.PI*bt));E(x,172,16*p,16*p,'#22222c',2);E(x,214,10*p,10*p,'#22222c',2);}}
 function sRave(dt){RAVE.enterT+=dt;
@@ -1147,14 +1145,15 @@ function sRave(dt){RAVE.enterT+=dt;
   const st=rvStepNow();
   // update
   let mx=(Rt()?1:0)-(L()?1:0),my=(Dn()?1:0)-(Up()?1:0);
-  if(RAVE.dj){if(mx||my||hit('escape')){RAVE.dj=false;RAVE.py=262;}mx=my=0;}
+  let leftDJ=false;if(RAVE.dj){if(mx||my||hit('escape')||act()){RAVE.dj=false;leftDJ=true;RAVE.px=480;RAVE.py=275;for(let yy=275;yy<420&&raveBlock(RAVE.px,yy);yy+=8)RAVE.py=yy;RAVE.dir='front';}mx=my=0;}
   if(mx||my){const n=Math.hypot(mx,my),nx=RAVE.px+mx/n*200*dt,ny=RAVE.py+my/n*200*dt*.85;RAVE.walk+=dt*14;RAVE.dir=my<0?'back':mx?'side':'front';RAVE.flip=mx<0;
     if(!raveBlock(nx,ny)){RAVE.px=nx;RAVE.py=ny;}else if(!raveBlock(nx,RAVE.py))RAVE.px=nx;else if(!raveBlock(RAVE.px,ny))RAVE.py=ny;}else RAVE.walk=0;
   const nearExit=RAVE.py>495&&Math.abs(RAVE.px-480)<70&&RAVE.enterT>.5;
-  const sp=RAVE.dj?null:rNearest();
-  if(act()&&!RAVE.dj){if(nearExit){leaveRave();return;}
+  const sp=RAVE.dj?null:rNearest();let nd=null;if(!sp&&!RAVE.dj){let bd=46;for(const d of DANCERS){const dd=Math.hypot(d.x-RAVE.px,(d.y-RAVE.py)*1.6);if(dd<bd&&d.line){bd=dd;nd=d;}}}
+  if(!leftDJ&&act()&&!RAVE.dj){if(nearExit){leaveRave();return;}
     if(sp){if(sp.k==='dj'){RAVE.dj=true;RAVE.px=480;RAVE.py=180;RAVE.dir='front';if(RV.on){const now=rvStepNow();RV.dropAt=(Math.floor(now/16)+1)*16;}toast('Cholvi agafa els plats. Preparant el drop...','#ff2bd6',true);}
-      else toast(cycle('rv_'+sp.k),'#fff',true);}}
+      else toast(cycle('rv_'+sp.k),'#fff',true);}
+    else if(nd){toast(nd.line,'#fff',true);if(!nd.horta&&Math.random()<.5)nd.line=pick(RLINES);}}
   // dibuix
   const bt=rvBeat(),peak=RV.on&&rvPeak(st),build=RV.on&&rvBuild(st);
   X.fillStyle='#0b0910';X.fillRect(0,0,W,H);
@@ -1167,17 +1166,12 @@ function sRave(dt){RAVE.enterT+=dt;
   for(let i=0;i<14;i++)for(let j=0;j<6;j++){const x=i*72-20+(j%2)*36,y=250+j*50,hue=RCOL[(i+j+Math.floor(bt))%6];X.globalAlpha=.05+.08*((i*7+j*3+Math.floor(bt*2))%5===0);RR(x,y,64,42,4,hue,0);}X.globalAlpha=1;
   // detalls de la paret
   drawBooth(bt);
-  // cartell (pista hack)
-  X.save();X.translate(240,200);X.rotate(-.05);RR(-34,-40,68,44,3,'#f4e3c1',2);T('AFTER',0,-30,10,'#b3261e');T('PRIVAT',0,-18,10,OL);T('sala servidors',0,-5,7,'#555','center',0,'normal');X.restore();
-  // barra
-  RR(70,270,100,130,6,'#2a1a12',3);RR(64,262,112,16,5,'#3a2618',3);for(let i=0;i<4;i++)RR(84+i*20,244,10,20,3,'#7fd3ff',1.5);X.save();X.shadowColor='#00e5ff';X.shadowBlur=10;T('AIGUA',120,226,13,'#7ff0ff');X.restore();
   // taula: tortilles, lambrusco i vi blanc
   RR(52,446,150,40,6,'#6b4428',3);RR(46,438,162,14,4,'#8a5a36',3);LN([62,486,62,512],5,'#4a2e1a');LN([192,486,192,512],5,'#4a2e1a');
   for(const [cx,bite] of [[86,0],[146,1]]){E(cx,440,24,9,'#fff',2);X.beginPath();if(bite){X.moveTo(cx,438);X.ellipse(cx,438,19,7,0,.4,TAU-.6);X.closePath();}else X.ellipse(cx,438,19,7,0,0,TAU);X.fillStyle='#e9b33b';X.fill();X.lineWidth=2;X.strokeStyle='#a8661c';X.stroke();X.beginPath();X.ellipse(cx,437,12,4,0,0,TAU);X.fillStyle='#f6d26a';X.fill();}
   const bot=(bx,col,lab,lc)=>{RR(bx-6,398,12,36,4,col,2);RR(bx-3,386,6,14,2,col,2);RR(bx-3,382,6,5,1,'#222',0);RR(bx-6,410,12,12,1,lab,1.5);E(bx,416,3,3,lc,0);};
   bot(112,'#3b0d1f','#c62828','#ffd34d');bot(122,'#3b0d1f','#c62828','#ffd34d');bot(178,'#b7c46a','#fff7d6','#7a8a2a');
   for(const gx of [64,196]){X.globalAlpha=.8;RR(gx-4,424,8,10,2,'rgba(230,240,255,.6)',1.2);X.globalAlpha=1;}
-  T('LAMBRUSCO',117,372,8,'#ff8a9a');
   // lavabo
   RR(880,270,40,110,4,'#2b2b33',3);E(912,330,3,3,'#aaa',0);T('WC',900,258,12,'#ccc');
   // senyor de les ulleres (Roig d'incògnit)
@@ -1193,9 +1187,10 @@ function sRave(dt){RAVE.enterT+=dt;
   X.save();X.globalCompositeOperation='multiply';X.fillStyle=peak&&Math.floor(bt*4)%2?'#d6d6ee':'#6e6494';X.fillRect(0,0,W,H);X.restore();
   // llums
   X.save();X.globalCompositeOperation='lighter';
-  const nL=peak?8:5;for(let i=0;i<nL;i++){const a=Math.sin(t*(.6+i*.17)+i*1.3)*1.1+Math.PI/2,c=RCOL[(i+Math.floor(bt/4))%6];
-    X.globalAlpha=build?.12:.22;X.strokeStyle=c;X.lineWidth=2.2;X.beginPath();X.moveTo(480,178);X.lineTo(480+Math.cos(a)*1100,178+Math.sin(a)*1100);X.stroke();
-    X.globalAlpha=.6;E(480+Math.cos(a)*(330/Math.max(.2,Math.sin(a))),510,6,3,c,0);}
+  const LO=[120,330,630,840],nL=peak?3:2;for(let o=0;o<4;o++)for(let i=0;i<nL;i++){const k=o*3+i,a=Math.PI/2+Math.sin(t*(.5+k*.13)+k*1.7)*.75,c=RCOL[(k+Math.floor(bt/4))%6],ox=LO[o];
+    X.globalAlpha=build?.12:.24;X.strokeStyle=c;X.lineWidth=2.2;X.beginPath();X.moveTo(ox,2);X.lineTo(ox+Math.cos(a)*560/Math.sin(a),520);X.stroke();
+    X.globalAlpha=.6;E(ox+Math.cos(a)*518/Math.sin(a),520,6,3,c,0);}
+  X.globalAlpha=1;for(const ox of LO){E(ox,4,9,5,'#333',0);E(ox,6,4,3,RCOL[Math.floor(bt)%6],0);}
   for(let i=0;i<4;i++){const cx=480+Math.sin(t*.7+i*1.6)*320,cy=380+Math.cos(t*.5+i)*90,c=RCOL[(i*2+Math.floor(bt/2))%6],g=X.createRadialGradient(cx,cy,0,cx,cy,140);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');X.globalAlpha=.22+.12*Math.abs(Math.sin(Math.PI*bt));X.fillStyle=g;X.fillRect(cx-140,cy-140,280,280);}
   {const cx=RAVE.dj?480:RAVE.px,cy=RAVE.dj?190:RAVE.py-40,g=X.createRadialGradient(cx,cy,0,cx,cy,90);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(0,0,0,0)');X.globalAlpha=1;X.fillStyle=g;X.fillRect(cx-90,cy-90,180,180);}
   if(peak&&Math.floor(bt*4)%2===0){X.globalAlpha=.18;X.fillStyle='#fff';X.fillRect(0,0,W,H);}
@@ -1203,7 +1198,7 @@ function sRave(dt){RAVE.enterT+=dt;
   // fum
   X.save();for(let i=0;i<5;i++){X.globalAlpha=.06;E((i*230+t*12)%1200-120,470+Math.sin(t+i)*14,180,40,'#b9a7ff',0);}X.restore();
   // UI
-  const label=RAVE.dj?'FLETXES · Baixar dels plats':nearExit?'ESPAI · Eixir a la neu':sp?sp.label:'';
+  const label=RAVE.dj?'FLETXES / ESPAI · Baixar dels plats':nearExit?'ESPAI · Eixir a la neu':sp?sp.label:nd?'ESPAI · Parlar':'';
   if(label){const lx=RAVE.dj?480:RAVE.px,ly=RAVE.dj?110:RAVE.py-120;X.font=`bold 13px ${FONT}`;const tw=X.measureText(label).width+24;RR(lx-tw/2,ly,tw,26,12,'#ffd34d',3);T(label,lx,ly+13,13,OL);}
   if(build){T('PREPARANT EL DROP...',480,70,26,'#ff8af0','center',4);}
   if(peak&&Math.floor(bt)%2===0)T('DROP!!!',480,70,34,'#fff','center',5);
